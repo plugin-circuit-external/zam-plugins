@@ -331,6 +331,13 @@ void ZamGrainsPlugin::run(const float** inputs, float** outputs, uint32_t frames
 					sampz * hanning(posphasor, windowsize) +
 					sampz2 * hanning(outofphase, windowsize)
 		));
+	}
+
+	// 30 times a second: a slow page can't keep up with three new positions for every block
+	if (framesToNextReport > frames) {
+		framesToNextReport -= frames;
+	} else {
+		framesToNextReport = (uint32_t)(srate / 30.f);
 		finalpos = (float)zidx * 1000. / (srate * delaytime);
 		grainpos = (float)posphasor * 1000. / (srate * delaytime);
 		playpos = (float)posz * 1000. / (srate * delaytime);

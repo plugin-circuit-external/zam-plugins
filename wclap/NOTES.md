@@ -45,6 +45,7 @@ differ from each other just as much. The editors have the original's pictures, e
   and the cassette in ZamAutoSat. `artwork/draw.py` draws them.
 - The curves, dots and knobs were drawn with `glBegin`, which OpenGL ES doesn't have. `widgets/ZamPaint.hpp` draws them with DPF's NanoVG, all of a
   picture in one frame. Curves are smooth instead of in steps of whole pixels.
+- ZamGrains reports its three positions 30 times a second, not with every block: slow pages couldn't keep up with them.
 - The original's `.github/workflows/build.yml` is gone.
 
 ## What doesn't work, as in the original
