@@ -17,6 +17,7 @@
 #define ZAMGRAINSPLUGIN_HPP_INCLUDED
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 
 // 1 second of delay at 192kHz
 #define MAX_DELAY 192000
@@ -124,6 +125,7 @@ protected:
     // -------------------------------------------------------------------
 
 private:
+    ZamRestart restart;
     int currgrains, zidx, zidx2, zidxold, zidx2old, samphold, samphold2;
     float freeze, grains, grainspeed, playspeed, delaytime, gain, delaytimeout, playpos, grainpos, finalpos;
     float delaytimeold, grainsold, grainspeedold;

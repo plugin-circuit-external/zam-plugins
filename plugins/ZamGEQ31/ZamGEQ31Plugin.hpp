@@ -17,6 +17,7 @@
 #define ZAMGEQ31PLUGIN_HPP_INCLUDED
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 
 #define MAX_FILT 31
 
@@ -152,6 +153,7 @@ protected:
     // -------------------------------------------------------------------
 
 private:
+    ZamRestart restart;
     float gain[29], gainold[29], master; //parameters
 };
 

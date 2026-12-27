@@ -17,6 +17,7 @@
 #define ZAMTUBEPLUGIN_HPP_INCLUDED
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 #include "triode.h"
 #include "wdfcircuits.h"
 
@@ -57,10 +58,11 @@ public:
 	T ro[4];
 	T rk[4];
 
-        float   fConst0;
-        float   fConst1;
-        float   fConst2;
-        float   fRec0[4];
+        // in float the tone stack can become unstable at high sample rates
+        double  fConst0;
+        double  fConst1;
+        double  fConst2;
+        double  fRec0[4];
 
 	float fSamplingFreq;
     enum Parameters
@@ -158,13 +160,14 @@ Wave digital filter physical model of a triode tube amplifier stage, with modell
     // -------------------------------------------------------------------
 
 private:
+    ZamRestart restart;
 	float tubedrive,bass,middle,treble,tonestack,mastergain,insane; //parameters
 	int insaneold;
 	float tonestackold, mastergainold, tubedriveold;
 	float bassold, middleold, trebleold;
 
 	float ts[25][7];
-	float fSlow27, fSlow29, fSlow30, fSlow31, fSlow41, fSlow43, fSlow45, fSlow46;
+	double fSlow27, fSlow29, fSlow30, fSlow31, fSlow41, fSlow43, fSlow45, fSlow46;
 
 };
 

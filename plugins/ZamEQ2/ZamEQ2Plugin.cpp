@@ -27,6 +27,7 @@ ZamEQ2Plugin::ZamEQ2Plugin()
 {
     // set default values
     loadProgram(0);
+    activate();
 }
 
 // -----------------------------------------------------------------------
@@ -226,7 +227,7 @@ void ZamEQ2Plugin::loadProgram(uint32_t index)
 		break;
 	}
     /* reset filter values */
-    activate();
+    restart.ask();
 }
 
 // -----------------------------------------------------------------------
@@ -424,6 +425,8 @@ void ZamEQ2Plugin::highshelfeq(double, double G, double, double w0, double, doub
 
 void ZamEQ2Plugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
+	if (restart.isDue())
+		activate();
 	float srate = getSampleRate();
         const float highest = 0.49f * srate; // the high shelf goes up to 22 kHz
         const float freqh = std::min(this->freqh, highest);

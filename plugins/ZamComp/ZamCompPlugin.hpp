@@ -17,6 +17,7 @@
 #define ZAMCOMPPLUGIN_HPP_INCLUDED
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -121,6 +122,7 @@ protected:
     // -------------------------------------------------------------------
 
 private:
+    ZamRestart restart;
     float attack,release,knee,ratio,thresdb,makeup,gainred,outlevel,slewfactor,sidechain; //parameters
     float oldL_yl, oldL_y1, oldL_yg;
     float Lgain;

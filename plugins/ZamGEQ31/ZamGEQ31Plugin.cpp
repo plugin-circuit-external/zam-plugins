@@ -27,6 +27,7 @@ ZamGEQ31Plugin::ZamGEQ31Plugin()
 {
     // set default values
     loadProgram(0);
+    activate();
 }
 
 // -----------------------------------------------------------------------
@@ -673,7 +674,7 @@ void ZamGEQ31Plugin::loadProgram(uint32_t index)
     master = 0.f;
 
     /* reset filter values */
-    activate();
+    restart.ask();
 }
 
 // -----------------------------------------------------------------------
@@ -700,6 +701,8 @@ void ZamGEQ31Plugin::activate()
 
 void ZamGEQ31Plugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
+	if (restart.isDue())
+		activate();
 	float srate = getSampleRate();
 	
 	uint32_t i, j;

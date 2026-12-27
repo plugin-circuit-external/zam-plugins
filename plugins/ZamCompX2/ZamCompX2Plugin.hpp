@@ -21,6 +21,7 @@
 #define STEREOLINK_UNCOUPLED 2
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -126,6 +127,7 @@ protected:
     // -------------------------------------------------------------------
 
 private:
+    ZamRestart restart;
     float attack,release,knee,ratio,thresdb,makeup,gainred,outlevel,sidechain,stereodet,slewfactor; //parameters
     float oldL_yl, oldL_y1, oldR_yl, oldR_y1, oldL_yg, oldR_yg;
     float Lgain, Rgain;

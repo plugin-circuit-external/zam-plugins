@@ -17,6 +17,7 @@
 #define ZAMAXIMX2PLUGIN_HPP_INCLUDED
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 
 #define MAX_DELAY 480
 #define MAX_AVG 120
@@ -125,6 +126,7 @@ protected:
     // -------------------------------------------------------------------
 
 private:
+    ZamRestart restart;
     float release,gain,thresdb,gainred,outlevel;//parameters
     int pose[2], posz[2], posc[2];
     double cn[2][MAX_DELAY];

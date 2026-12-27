@@ -27,6 +27,7 @@ ZaMaximX2Plugin::ZaMaximX2Plugin()
 {
     // set default values
     loadProgram(0);
+    activate();
 }
 
 // -----------------------------------------------------------------------
@@ -106,7 +107,7 @@ void ZaMaximX2Plugin::loadProgram(uint32_t index)
 		break;
 	}
 
-	activate();
+	restart.ask();
 }
 
 // -----------------------------------------------------------------------
@@ -223,6 +224,8 @@ double ZaMaximX2Plugin::maxsample(double in[])
 
 void ZaMaximX2Plugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
+	if (restart.isDue())
+		activate();
 	uint32_t i;
 	double N = (double)MAX_DELAY;
 	double navg = (double)MAX_AVG;

@@ -25,6 +25,7 @@ ZamDynamicEQPlugin::ZamDynamicEQPlugin()
 {
     // set default values
     loadProgram(0);
+    activate();
 }
 
 void ZamDynamicEQPlugin::initProgramName(uint32_t index, String& programName)
@@ -292,7 +293,7 @@ void ZamDynamicEQPlugin::loadProgram(uint32_t index)
 		toghigh = 0.0;
 		break;
 	}
-	activate();
+	restart.ask();
 }
 
 // -----------------------------------------------------------------------
@@ -385,21 +386,15 @@ void ZamDynamicEQPlugin::setParameterValue(uint32_t index, float value)
         break;
     case paramToggleLow:
         toglow = value;
-        reset_low();
-        reset_high();
-        reset_peak();
+        restartFilters.ask();
         break;
     case paramTogglePeak:
         togpeak = value;
-        reset_low();
-        reset_high();
-        reset_peak();
+        restartFilters.ask();
         break;
     case paramToggleHigh:
         toghigh = value;
-        reset_low();
-        reset_high();
-        reset_peak();
+        restartFilters.ask();
         break;
     case paramDetectFreq:
         detectfreq = value;
@@ -412,9 +407,7 @@ void ZamDynamicEQPlugin::setParameterValue(uint32_t index, float value)
         break;
     case paramBoostCut:
         boostcut = value;
-        reset_low();
-        reset_high();
-        reset_peak();
+        restartFilters.ask();
         break;
     case paramControlGain:
         controlgain = value;
@@ -677,6 +670,13 @@ void ZamDynamicEQPlugin::run_comp(double input, double* output)
 
 void ZamDynamicEQPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
+	if (restart.isDue())
+		activate();
+	if (restartFilters.isDue()) {
+		reset_low();
+		reset_high();
+		reset_peak();
+	}
         float srate = getSampleRate();
         double dcgain = 1.f;
         double qq2, boost2, fc2, w02, bwgain2, bw2;

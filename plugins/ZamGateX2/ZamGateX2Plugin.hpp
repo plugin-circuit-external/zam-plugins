@@ -17,6 +17,7 @@
 #define ZAMGATEPLUGIN_HPP_INCLUDED
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 #include <algorithm>
 
 #define MAX_GATE 400
@@ -129,6 +130,8 @@ protected:
 	float samplesr[MAX_GATE];
 	float gatestate;
 	int posl, posr;
+
+	ZamRestart restart;
 };
 
 // -----------------------------------------------------------------------

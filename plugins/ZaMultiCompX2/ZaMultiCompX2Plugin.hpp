@@ -17,6 +17,7 @@
 #define ZAMULTICOMPX2PLUGIN_HPP_INCLUDED
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 #include <algorithm>
 
 START_NAMESPACE_DISTRHO
@@ -180,6 +181,7 @@ Stereo version of ZaMultiComp, with individual threshold controls for each band 
     // -------------------------------------------------------------------
 
 private:
+    ZamRestart restart;
     float attack[MAX_COMP],release[MAX_COMP],knee[MAX_COMP],ratio[MAX_COMP],thresdb[MAX_COMP],makeup[MAX_COMP],globalgain,stereodet;
     float gainr[MAX_COMP],toggle[MAX_COMP],listen[MAX_COMP],maxL,maxR,outl,outr,xover1,xover2;
     float smooth_reduction(int band, float target, float previous) const;

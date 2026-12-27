@@ -27,6 +27,7 @@ ZamEchoPlugin::ZamEchoPlugin()
 {
     // set default values
     loadProgram(0);
+    activate();
 }
 
 // -----------------------------------------------------------------------
@@ -66,7 +67,7 @@ void ZamEchoPlugin::loadProgram(uint32_t index)
 		break;
 	}
 
-	activate();
+	restart.ask();
 }
 
 // -----------------------------------------------------------------------
@@ -119,6 +120,8 @@ static inline float clamp(float sample)
 
 void ZamEchoPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
+	if (restart.isDue())
+		activate();
 	uint32_t i;
 	float in;
 	float srate = getSampleRate();

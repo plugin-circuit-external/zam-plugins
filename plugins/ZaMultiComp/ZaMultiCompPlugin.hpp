@@ -17,6 +17,7 @@
 #define ZAMULTICOMPX2PLUGIN_HPP_INCLUDED
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 #include <algorithm>
 
 START_NAMESPACE_DISTRHO
@@ -175,6 +176,7 @@ protected:
     // -------------------------------------------------------------------
 
 private:
+    ZamRestart restart;
     float attack[MAX_COMP],release[MAX_COMP],knee[MAX_COMP],ratio[MAX_COMP],thresdb[MAX_COMP],makeup[MAX_COMP],globalgain;
     float gainr[MAX_COMP],toggle[MAX_COMP],listen[MAX_COMP],max,out,xover1,xover2;
     float old_yl[MAX_COMP], old_y1[MAX_COMP], old_yg[MAX_COMP];

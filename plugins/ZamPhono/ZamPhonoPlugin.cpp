@@ -25,6 +25,7 @@ ZamPhonoPlugin::ZamPhonoPlugin()
 {
     // set default values
     loadProgram(0);
+    activate();
 }
 
 // -----------------------------------------------------------------------
@@ -74,7 +75,7 @@ void ZamPhonoPlugin::loadProgram(uint32_t index)
 		break;
 	}
 
-	activate();
+	restart.ask();
 }
 
 // -----------------------------------------------------------------------
@@ -253,6 +254,8 @@ double ZamPhonoPlugin::run_filter(double in)
 
 void ZamPhonoPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
+	if (restart.isDue())
+		activate();
 	float srate = getSampleRate();
 	int recalc = 0;
 

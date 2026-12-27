@@ -27,6 +27,7 @@ ZaMultiCompX2Plugin::ZaMultiCompX2Plugin()
 {
     // set default values
     loadProgram(0);
+    activate();
 }
 
 // -----------------------------------------------------------------------
@@ -460,7 +461,7 @@ void ZaMultiCompX2Plugin::loadProgram(uint32_t index)
     maxR = 0.f;
 
     /* reset filter values */
-    activate();
+    restart.ask();
 }
 
 // -----------------------------------------------------------------------
@@ -848,6 +849,8 @@ void ZaMultiCompX2Plugin::pushsample(float sample, int k)
 
 void ZaMultiCompX2Plugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
+	if (restart.isDue())
+		activate();
 	float maxxL = 0.;
 	float maxxR = 0.;
 	uint32_t i;

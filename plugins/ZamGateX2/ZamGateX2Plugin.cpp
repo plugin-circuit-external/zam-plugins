@@ -27,6 +27,7 @@ ZamGateX2Plugin::ZamGateX2Plugin()
 {
 	// set default values
 	loadProgram(0);
+	activate();
 }
 
 // -----------------------------------------------------------------------
@@ -227,7 +228,7 @@ void ZamGateX2Plugin::loadProgram(uint32_t)
 	sidechain = 0.0;
 	openshut = 0.0;
 
-	activate();
+	restart.ask();
 }
 
 // -----------------------------------------------------------------------
@@ -275,6 +276,8 @@ float ZamGateX2Plugin::averageabs(float samples[])
 
 void ZamGateX2Plugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
+	if (restart.isDue())
+		activate();
 	uint32_t i;
 	float absamplel, absampler, absample;
 	float att;

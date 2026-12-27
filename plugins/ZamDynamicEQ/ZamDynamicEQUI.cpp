@@ -339,6 +339,7 @@ void ZamDynamicEQUI::imageSwitchClicked(ImageSwitch* tog, bool down)
 void ZamDynamicEQUI::imageButtonClicked(ImageButton* tog, int)
 {
     setParameterValue(tog->getId(), 1.f);
+    tog->setChecked(true, false); // a click on the lit one leaves it on
     switch(tog->getId()) {
     case ZamDynamicEQPlugin::paramToggleLow:
         setParameterValue(ZamDynamicEQPlugin::paramToggleHigh, 0.f);

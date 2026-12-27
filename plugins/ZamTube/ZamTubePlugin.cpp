@@ -71,6 +71,7 @@ ZamTubePlugin::ZamTubePlugin()
 
 	// set default values
 	loadProgram(0);
+	activate();
 }
 
 // -----------------------------------------------------------------------
@@ -294,7 +295,7 @@ void ZamTubePlugin::loadProgram(uint32_t index)
     /* Default variable values */
 
     /* reset filter values */
-    activate();
+    restart.ask();
 }
 
 // -----------------------------------------------------------------------
@@ -435,57 +436,59 @@ void ZamTubePlugin::TonestackRecompute(int stack)
 	float	m = logscale(middle * 0.1f, 0.01f, 1.f);
 	float	t = logscale(treble * 0.1f, 0.01f, 1.f);
 
-	float 	fSlow0 = float(ts[stack][R4]);
-	float 	fSlow1 = float(ts[stack][R3]);
-	float 	fSlow2 = float(ts[stack][C3]);
-	float 	fSlow3 = (fSlow2 * fSlow1);
-	float 	fSlow4 = float(ts[stack][C2]);
-	float 	fSlow5 = (fSlow4 + fSlow2);
-	float 	fSlow6 = float(ts[stack][R1]);
-	float 	fSlow7 = (fSlow4 * fSlow1);
-	float 	fSlow8 = float(ts[stack][C1]);
-	float 	fSlow9 = (fSlow6 + fSlow0);
-	float 	fSlow10 = ((fSlow2 * fSlow0) + (fSlow4 * fSlow9));
-	float 	fSlow11 = expf((3.4f * (b - 1.)));
-	float 	fSlow12 = float(ts[stack][R2]);
-	float 	fSlow13 = (fSlow12 * fSlow11);
-	float 	fSlow14 = (fSlow8 + fSlow4);
-	float 	fSlow15 = m;
-	float 	fSlow16 = (fSlow15 * fSlow1);
-	float 	fSlow17 = (fSlow16 * fSlow14);
-	float 	fSlow18 = (fSlow4 * fSlow0);
-	float 	fSlow19 = (fSlow13 * fSlow14);
-	float 	fSlow20 = ((fSlow3 * (fSlow18 + (fSlow15 * ((fSlow19 + (fSlow7 + ((fSlow8 * fSlow1) + ((fSlow8 * fSlow6) - fSlow18)))) - fSlow17)))) + ((fSlow13 * (((fSlow4 * fSlow2) * fSlow0) + (fSlow8 * fSlow10))) + (fSlow8 * ((((fSlow4 * fSlow6) * fSlow1) + (fSlow0 * (fSlow7 + (fSlow6 * fSlow5)))) + (fSlow3 * fSlow0)))));
-	float 	fSlow21 = (fSlow13 - fSlow16);
-	float 	fSlow22 = ((fSlow8 * fSlow4) * fSlow2);
-	float 	fSlow23 = (fSlow22 * (((fSlow16 * (((fSlow1 * fSlow9) - (fSlow6 * fSlow0)) + (fSlow9 * fSlow21))) + (((fSlow6 * fSlow12) * fSlow0) * fSlow11)) + ((fSlow6 * fSlow1) * fSlow0)));
-	float 	fSlow24 = (fConst0 * fSlow23);
-	float 	fSlow25 = (fSlow8 * (fSlow6 + fSlow1));
-	float 	fSlow26 = (fConst0 * (((fSlow25 + (fSlow4 * (fSlow1 + fSlow0))) + (fSlow2 * (fSlow0 + fSlow16))) + fSlow19));
+	double 	fSlow0 = double(ts[stack][R4]);
+	double 	fSlow1 = double(ts[stack][R3]);
+	double 	fSlow2 = double(ts[stack][C3]);
+	double 	fSlow3 = (fSlow2 * fSlow1);
+	double 	fSlow4 = double(ts[stack][C2]);
+	double 	fSlow5 = (fSlow4 + fSlow2);
+	double 	fSlow6 = double(ts[stack][R1]);
+	double 	fSlow7 = (fSlow4 * fSlow1);
+	double 	fSlow8 = double(ts[stack][C1]);
+	double 	fSlow9 = (fSlow6 + fSlow0);
+	double 	fSlow10 = ((fSlow2 * fSlow0) + (fSlow4 * fSlow9));
+	double 	fSlow11 = exp((3.4f * (b - 1.)));
+	double 	fSlow12 = double(ts[stack][R2]);
+	double 	fSlow13 = (fSlow12 * fSlow11);
+	double 	fSlow14 = (fSlow8 + fSlow4);
+	double 	fSlow15 = m;
+	double 	fSlow16 = (fSlow15 * fSlow1);
+	double 	fSlow17 = (fSlow16 * fSlow14);
+	double 	fSlow18 = (fSlow4 * fSlow0);
+	double 	fSlow19 = (fSlow13 * fSlow14);
+	double 	fSlow20 = ((fSlow3 * (fSlow18 + (fSlow15 * ((fSlow19 + (fSlow7 + ((fSlow8 * fSlow1) + ((fSlow8 * fSlow6) - fSlow18)))) - fSlow17)))) + ((fSlow13 * (((fSlow4 * fSlow2) * fSlow0) + (fSlow8 * fSlow10))) + (fSlow8 * ((((fSlow4 * fSlow6) * fSlow1) + (fSlow0 * (fSlow7 + (fSlow6 * fSlow5)))) + (fSlow3 * fSlow0)))));
+	double 	fSlow21 = (fSlow13 - fSlow16);
+	double 	fSlow22 = ((fSlow8 * fSlow4) * fSlow2);
+	double 	fSlow23 = (fSlow22 * (((fSlow16 * (((fSlow1 * fSlow9) - (fSlow6 * fSlow0)) + (fSlow9 * fSlow21))) + (((fSlow6 * fSlow12) * fSlow0) * fSlow11)) + ((fSlow6 * fSlow1) * fSlow0)));
+	double 	fSlow24 = (fConst0 * fSlow23);
+	double 	fSlow25 = (fSlow8 * (fSlow6 + fSlow1));
+	double 	fSlow26 = (fConst0 * (((fSlow25 + (fSlow4 * (fSlow1 + fSlow0))) + (fSlow2 * (fSlow0 + fSlow16))) + fSlow19));
 	fSlow27 = ((fSlow26 + (fConst1 * (fSlow24 - fSlow20))) - 1);
-	float 	fSlow28 = (fConst2 * fSlow23);
+	double 	fSlow28 = (fConst2 * fSlow23);
 	fSlow29 = ((fSlow26 + (fConst1 * (fSlow20 - fSlow28))) - 3);
 	fSlow30 = ((fConst1 * (fSlow20 + fSlow28)) - (3 + fSlow26));
-	fSlow31 = (1.0f / (0 - (1 + (fSlow26 + (fConst1 * (fSlow20 + fSlow24))))));
-	float 	fSlow32 = t;
-	float 	fSlow33 = (fSlow32 * fSlow6);
-	float 	fSlow34 = (fSlow33 * fSlow0);
-	float 	fSlow35 = (fSlow15 * fSlow2);
-	float 	fSlow36 = (((fSlow35 * fSlow1) * (fSlow19 + ((fSlow7 + fSlow25) - fSlow17))) + (fSlow8 * (((fSlow34 * fSlow5) + (fSlow13 * fSlow10)) + (fSlow1 * fSlow10))));
-	float 	fSlow37 = (fSlow22 * ((fSlow1 * ((fSlow34 + ((fSlow15 * fSlow9) * (fSlow1 + fSlow21))) - (((fSlow32 * fSlow15) * fSlow6) * fSlow0))) + (((fSlow33 * fSlow12) * fSlow0) * fSlow11)));
-	float 	fSlow38 = (fConst0 * fSlow37);
-	float 	fSlow39 = ((fSlow1 * (fSlow35 + fSlow14)) + (((fSlow32 * fSlow8) * fSlow6) + fSlow19));
-	float 	fSlow40 = (fConst0 * fSlow39);
+	fSlow31 = (1.0 / (0 - (1 + (fSlow26 + (fConst1 * (fSlow20 + fSlow24))))));
+	double 	fSlow32 = t;
+	double 	fSlow33 = (fSlow32 * fSlow6);
+	double 	fSlow34 = (fSlow33 * fSlow0);
+	double 	fSlow35 = (fSlow15 * fSlow2);
+	double 	fSlow36 = (((fSlow35 * fSlow1) * (fSlow19 + ((fSlow7 + fSlow25) - fSlow17))) + (fSlow8 * (((fSlow34 * fSlow5) + (fSlow13 * fSlow10)) + (fSlow1 * fSlow10))));
+	double 	fSlow37 = (fSlow22 * ((fSlow1 * ((fSlow34 + ((fSlow15 * fSlow9) * (fSlow1 + fSlow21))) - (((fSlow32 * fSlow15) * fSlow6) * fSlow0))) + (((fSlow33 * fSlow12) * fSlow0) * fSlow11)));
+	double 	fSlow38 = (fConst0 * fSlow37);
+	double 	fSlow39 = ((fSlow1 * (fSlow35 + fSlow14)) + (((fSlow32 * fSlow8) * fSlow6) + fSlow19));
+	double 	fSlow40 = (fConst0 * fSlow39);
 	fSlow41 = (fSlow40 + (fConst1 * (fSlow38 - fSlow36)));
-	float 	fSlow42 = (fConst2 * fSlow37);
+	double 	fSlow42 = (fConst2 * fSlow37);
 	fSlow43 = (fSlow40 + (fConst1 * (fSlow36 - fSlow42)));
-	float 	fSlow44 = (fConst0 * (0 - fSlow39));
+	double 	fSlow44 = (fConst0 * (0 - fSlow39));
 	fSlow45 = (fSlow44 + (fConst1 * (fSlow36 + fSlow42)));
 	fSlow46 = (fSlow44 - (fConst1 * (fSlow36 + fSlow38)));
 }
 
 void ZamTubePlugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
+	if (restart.isDue())
+		activate();
 	const uint8_t stack = (uint8_t)tonestack > 24 ? 24 : (uint8_t)tonestack;
 	const uint8_t insane_int = (uint8_t)(insane > 0.5) ? 1 : 0;
 	TubeStageCircuit::Pair_t out = {0., 0.};
@@ -538,19 +541,22 @@ void ZamTubePlugin::run(const float** inputs, float** outputs, uint32_t frames)
 		out.v = sanitize_denormal((float)(fSlow31 * ((((fSlow46 * fRec0[0]) + (fSlow45 * fRec0[1])) + (fSlow43 * fRec0[2])) + (fSlow41 * fRec0[3]))));
 
 		out = ckt[1].run(out);
+		double highest = std::fabs(out.v);
 		out.v *= 0.1;
 
 		if (insane_int) {
 			out.v *= 10.;
 			out = ckt[2].run(out);
+			highest = std::max(highest, std::fabs(out.v));
 			out = ckt[3].run(out);
+			highest = std::max(highest, std::fabs(out.v));
 			out.v *= 0.01;
 		}
 
 		outputs[0][i] = zam_output(-out.v * from_dB(-7.5 + mastergain * 0.25));
 
-		// the tubes and the tone stack would never lose such a value again
-		if (!std::isfinite(out.v) || !std::isfinite(fRec0[0])) {
+		// The stages give up to 354. What is far above comes from a breakdown, and the tubes and the tone stack may never lose it again
+		if (!(highest < 1e4) || !std::isfinite(fRec0[0])) {
 			deactivate();
 			outputs[0][i] = 0.f;
 			continue;

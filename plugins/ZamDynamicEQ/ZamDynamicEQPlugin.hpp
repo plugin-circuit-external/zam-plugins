@@ -17,6 +17,7 @@
 #define ZAMDYNAMICEQPLUGIN_HPP_INCLUDED
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 #include <algorithm>
 
 START_NAMESPACE_DISTRHO
@@ -143,6 +144,8 @@ protected:
     // -------------------------------------------------------------------
 
 private:
+    ZamRestart restart;
+    ZamRestart restartFilters;
 
 	void reset_low(void);
 	void reset_high(void);

@@ -27,6 +27,7 @@ ZamCompPlugin::ZamCompPlugin()
 {
     // set default values
     loadProgram(0);
+    activate();
 }
 
 // -----------------------------------------------------------------------
@@ -196,7 +197,7 @@ void ZamCompPlugin::loadProgram(uint32_t index)
 		break;
 	}
 
-	activate();
+	restart.ask();
 }
 
 // -----------------------------------------------------------------------
@@ -295,6 +296,8 @@ void ZamCompPlugin::activate()
 
 void ZamCompPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
+	if (restart.isDue())
+		activate();
 	float srate = getSampleRate();
 	float width = (6.f * knee) + 0.01;
         float cdb=0.f;

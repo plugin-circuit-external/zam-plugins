@@ -27,6 +27,7 @@ ZaMultiCompPlugin::ZaMultiCompPlugin()
 {
     // set default values
     loadProgram(0);
+    activate();
 }
 
 // -----------------------------------------------------------------------
@@ -438,7 +439,7 @@ void ZaMultiCompPlugin::loadProgram(uint32_t index)
     limit = 0.f;
 
     /* reset filter values */
-    activate();
+    restart.ask();
 }
 
 // -----------------------------------------------------------------------
@@ -831,6 +832,8 @@ void ZaMultiCompPlugin::pushsample(float sample, int k)
 
 void ZaMultiCompPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
+	if (restart.isDue())
+		activate();
 	float maxx = 0.f;
 
 	int tog1 = (toggle[0] > 0.5f) ? 1 : 0;

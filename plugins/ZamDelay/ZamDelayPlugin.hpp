@@ -17,6 +17,7 @@
 #define ZAMCOMPPLUGIN_HPP_INCLUDED
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 
 // 8 seconds of delay at 192kHz
 #define MAX_DELAY 1536001
@@ -128,6 +129,7 @@ protected:
     // -------------------------------------------------------------------
 
 private:
+    ZamRestart restart;
     float invert, feedb, delaytime, sync, lpf, divisor, gain, drywet, delaytimeout;
     float invertold, feedbold, delaytimeold, syncold, lpfold, divisorold, gainold, drywetold, delaytimeoutold, delaysamplesold;
     float z[MAX_DELAY];

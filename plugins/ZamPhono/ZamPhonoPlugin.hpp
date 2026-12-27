@@ -17,6 +17,7 @@
 #define ZAMPHONOPLUGIN_HPP_INCLUDED
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 #include <complex>
 
 START_NAMESPACE_DISTRHO
@@ -115,6 +116,7 @@ protected:
     // -------------------------------------------------------------------
 
 private:
+    ZamRestart restart;
     float type, inv, typeold, invold;
 };
 

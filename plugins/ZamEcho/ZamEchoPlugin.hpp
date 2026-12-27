@@ -17,6 +17,7 @@
 #define ZAMECHOPLUGIN_HPP_INCLUDED
 
 #include "DistrhoPlugin.hpp"
+#include "../ZamRestart.hpp"
 
 // 8 seconds of delay at 96kHz
 #define MAX_DELAY 768000
@@ -117,6 +118,7 @@ protected:
     // -------------------------------------------------------------------
 
 private:
+    ZamRestart restart;
     float echo;
     float z[MAX_DELAY];
     unsigned int posz;

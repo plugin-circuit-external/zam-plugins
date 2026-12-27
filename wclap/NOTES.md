@@ -19,8 +19,10 @@ in `circuit-forge`, or another name in lower case.
 ## What was compared
 
 `module.wasm` was compared with the original's engine, built natively with the same maths library: default, random and moving settings at
-44.1 to 192 kHz, Echo and Delay also with a tempo. All are identical except ZamPhono when cutting a record and ZamTube, which differ by less
-than -100 dB, and what is limited (below). The editors have the original's pictures, except for the two named below.
+44.1 to 192 kHz, Echo and Delay also with a tempo. 13 plugins are identical, and ZamEQ2 is as long as its high shelf is below half the sample
+rate. ZamPhono differs by less than -100 dB when cutting a record. ZamTube differs by -63 to -90 dB with default settings at 44.1 and 48 kHz,
+and by up to -30 dB at 192 kHz (see below): two builds of the original, with and without the compiler option `-ffast-math` that it uses,
+differ from each other just as much. The editors have the original's pictures, except for the two named below.
 
 ## What was repaired
 
@@ -30,6 +32,11 @@ than -100 dB, and what is limited (below). The editors have the original's pictu
   longest time, 8 seconds, now fits at 192 kHz too.
 - ZamGrains with short loops and many grains divided by zero.
 - ZamPhono's filters for cutting records could grow without end from rounding.
+- ZamTube's tone stack was calculated in `float` and became unstable with some settings from 88.2 kHz on, until nothing but silence or noise
+  came out. It is calculated in `double` now, and a tube stage that breaks down starts again.
+- A program or a switch of ZamDynamicEQ cleared filters and delay lines while the audio thread was using them. `plugins/ZamRestart.hpp`
+  leaves that to the audio thread. Loading a state does it too, since it loads a program first.
+- A click on the lit band switch of ZamDynamicEQ turned its light off, but the band stayed on.
 - Filters above half the sample rate (ZamDelay's low-pass, ZamEQ2's high shelf) stop just below it.
 
 ## What was changed
@@ -45,7 +52,7 @@ than -100 dB, and what is limited (below). The editors have the original's pictu
 - The programs can't be chosen in the editor, and CLAP hosts don't get them from DPF.
 - The names of amplifiers in ZamTube are those of the original. This port has nothing to do with their makers.
 - Some knobs of ZamComp, ZamCompX2 and ZamDynamicEQ go further than their parameter: attack ends at 100 ms, not 200, and trim of the first two
-  starts at 0 dB, not -30.
+  starts at 0 dB, not -30. ZamEQ2's master slider goes to 12 dB, its parameter to 10. Its input gain has no control in the editor.
 - ZamAutoSat has no controls. It folds back what is louder than full scale.
 - The curve ZamDynamicEQ shows and its knee use the ratio of the straight line.
 - Plugins in mono (without X2) have one channel. ZaMaximX2 and the X2 versions are stereo. A sidechain is an extra input.
