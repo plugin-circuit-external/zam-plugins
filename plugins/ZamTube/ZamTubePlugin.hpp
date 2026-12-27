@@ -154,7 +154,7 @@ Wave digital filter physical model of a triode tube amplifier stage, with modell
 
     void activate() override;
     void deactivate() override;
-    void TonestackRecompute(int stack);
+    void TonestackRecompute(int stack, float bass, float middle, float treble);
     void run(const float** inputs, float** outputs, uint32_t frames) override;
 
     // -------------------------------------------------------------------

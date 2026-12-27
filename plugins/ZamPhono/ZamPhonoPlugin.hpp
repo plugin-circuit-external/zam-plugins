@@ -101,7 +101,7 @@ protected:
 
     void activate() override;
     void run(const float** inputs, float** outputs, uint32_t frames) override;
-    void emphasis(float srate);
+    void emphasis(float srate, float type, float inv);
     double run_filter(double in);
     void brickwall(float fc, float srate);
     void clearbrickwall(void);

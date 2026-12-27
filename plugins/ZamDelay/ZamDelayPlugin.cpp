@@ -312,6 +312,15 @@ void ZamDelayPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 	float inv;
 	float xfade;
 	int recalc;
+	// Read once: the host can change a parameter at any moment, and what is remembered as old has to be what was calculated with
+	const float invert = this->invert;
+	const float delaytime = this->delaytime;
+	const float sync = this->sync;
+	const float lpf = this->lpf;
+	const float divisor = this->divisor;
+	const float gain = this->gain;
+	const float drywet = this->drywet;
+	const float feedb = this->feedb;
 	if (invert < 0.5) {
 		inv = -1.f;
 	} else {
@@ -319,13 +328,14 @@ void ZamDelayPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 	}
 	
 	recalc = 0;
-	delaytimeout = delaytime;
+	float delaytimeout = delaytime;
 	if (t.bbt.valid) {
 		bpm = t.bbt.beatsPerMinute;
 		if (sync > 0.5f && bpm > 0.f) {
 			delaytimeout = (float)t.bbt.beatType * 1000.f * 60.f / (bpm * powf(2., divisor - 1.));
 		}
 	}
+	this->delaytimeout = delaytimeout;
 	// a slow song needs more than there is
 	delaysamples = delaytimeout * srate < 1000.f * (MAX_DELAY - 1) ? (int)(delaytimeout * srate) / 1000 : MAX_DELAY - 1;
 	

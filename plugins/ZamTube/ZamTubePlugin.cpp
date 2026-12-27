@@ -286,11 +286,6 @@ void ZamTubePlugin::loadProgram(uint32_t index)
     tonestack = 0.0f;
     mastergain = 0.0f;
     insane = 0.0f;
-    insaneold = 1;
-    tonestackold = 1;
-    bassold = 5.f;
-    middleold = 5.f;
-    trebleold = 5.f;
 
     /* Default variable values */
 
@@ -405,7 +400,13 @@ void ZamTubePlugin::activate()
 	fConst1 = faustpower<2>(fConst0);
 	fConst2 = (3 * fConst0);
 	ZamTubePlugin::deactivate();
-	ZamTubePlugin::TonestackRecompute(std::max(0, std::min(24, (int)tonestack)));
+	ZamTubePlugin::TonestackRecompute(std::max(0, std::min(24, (int)tonestack)), bass, middle, treble);
+
+	// None of them is a possible value: run() calculates everything again, whatever the host has changed by then
+	insaneold = -1;
+	tonestackold = -1.f;
+	bassold = middleold = trebleold = -1000.f;
+	mastergainold = tubedriveold = -1000.f;
 
 
 
@@ -430,7 +431,7 @@ static float logscale(const float v, const float minimum, const float maximum)
 	return a * expf(b*v);
 }
 
-void ZamTubePlugin::TonestackRecompute(int stack)
+void ZamTubePlugin::TonestackRecompute(int stack, float bass, float middle, float treble)
 {
 	float	b = logscale(bass * 0.1f, 0.01f, 1.f);
 	float	m = logscale(middle * 0.1f, 0.01f, 1.f);
@@ -489,6 +490,14 @@ void ZamTubePlugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
 	if (restart.isDue())
 		activate();
+	// Read once: the host can change a parameter at any moment, and what is remembered as old has to be what was calculated with
+	const float tubedrive = this->tubedrive;
+	const float bass = this->bass;
+	const float middle = this->middle;
+	const float treble = this->treble;
+	const float tonestack = this->tonestack;
+	const float mastergain = this->mastergain;
+	const float insane = this->insane;
 	const uint8_t stack = (uint8_t)tonestack > 24 ? 24 : (uint8_t)tonestack;
 	const uint8_t insane_int = (uint8_t)(insane > 0.5) ? 1 : 0;
 	TubeStageCircuit::Pair_t out = {0., 0.};
@@ -506,7 +515,7 @@ void ZamTubePlugin::run(const float** inputs, float** outputs, uint32_t frames)
 		bassold = bass;
 		middleold = middle;
 		trebleold = treble;
-		ZamTubePlugin::TonestackRecompute(stack);
+		ZamTubePlugin::TonestackRecompute(stack, bass, middle, treble);
 	}
 
 	if ((insaneold != insane_int) ||

@@ -685,8 +685,9 @@ void ZamGEQ31Plugin::activate()
     int i, j;
     float srate = getSampleRate();
     for (i = 0; i < 29; ++i) {
-        geq(i, srate, gain[i]);
-        gainold[i] = gain[i];
+        const float now = gain[i];
+        geq(i, srate, now);
+        gainold[i] = now;
     }
     for (i = 0; i < 29; i++) {
         for (j = 0; j < 21; j++) {
@@ -707,9 +708,11 @@ void ZamGEQ31Plugin::run(const float** inputs, float** outputs, uint32_t frames)
 	
 	uint32_t i, j;
 	for (i = 0; i < 29; i++) {
-		if (gain[i] != gainold[i]) {
-			geq(i, srate, gain[i]);
-			gainold[i] = gain[i];
+		// Read once: the host can change a parameter at any moment, and what is remembered as old has to be what was calculated with
+		const float now = gain[i];
+		if (now != gainold[i]) {
+			geq(i, srate, now);
+			gainold[i] = now;
 		}
 	}
 
@@ -721,7 +724,7 @@ void ZamGEQ31Plugin::run(const float** inputs, float** outputs, uint32_t frames)
 		filtered = tmp;
 
 		for (j = 0; j < 29; j++) {
-			if (gain[j] != 0.f) {
+			if (gainold[j] != 0.f) {
 				filtered = run_filter(j, tmp);
 				tmp = filtered;
 			}

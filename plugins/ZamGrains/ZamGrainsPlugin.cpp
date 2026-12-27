@@ -273,6 +273,10 @@ void ZamGrainsPlugin::run(const float** inputs, float** outputs, uint32_t frames
 	int recalc;
 	int windowsize;
 	int outofphase;
+	// Read once: the host can change a parameter at any moment, and what is remembered as old has to be what was calculated with
+	const float delaytime = this->delaytime;
+	const float grains = this->grains;
+	const float grainspeed = this->grainspeed;
 
 	delaysamples = std::max(2, std::min((int)(delaytime * srate) / 1000, MAX_DELAY));
 	windowsize = std::max(2, (int)(delaysamples / grains)); // hanning() divides by one less

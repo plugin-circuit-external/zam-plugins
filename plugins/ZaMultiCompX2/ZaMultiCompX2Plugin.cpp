@@ -873,6 +873,9 @@ void ZaMultiCompX2Plugin::run(const float** inputs, float** outputs, uint32_t fr
 	const bool midAudible = !anySolo || listen[1] > 0.5f;
 	const bool highAudible = !anySolo || listen[2] > 0.5f;
 
+	// Read once: the host can change a parameter at any moment, and what is remembered as old has to be what was calculated with
+	const float xover1 = this->xover1;
+	const float xover2 = this->xover2;
         if (oldxover1 != xover1) {
 		calc_lr4(xover1, 0);
 		calc_lr4(xover1, 1);

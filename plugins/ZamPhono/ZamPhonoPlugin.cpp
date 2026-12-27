@@ -161,7 +161,7 @@ double ZamPhonoPlugin::run_brickwall(double in)
 	return state[2];
 }
 
-void ZamPhonoPlugin::emphasis(float srate)
+void ZamPhonoPlugin::emphasis(float srate, float type, float inv)
 {
 	float t,i,j,k,g,tau1,tau2,tau3,freq;
 
@@ -258,6 +258,9 @@ void ZamPhonoPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 		activate();
 	float srate = getSampleRate();
 	int recalc = 0;
+	// Read once: the host can change a parameter at any moment, and what is remembered as old has to be what was calculated with
+	const float type = this->type;
+	const float inv = this->inv;
 
 	if (type != typeold) {
 		recalc = 1;
@@ -275,7 +278,7 @@ void ZamPhonoPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 
 		// Recalculate filter coeffs
 		brickwall(std::min(0.45 * srate, 21000.), srate);
-		emphasis(srate);
+		emphasis(srate, type, inv);
 	}
 
 	double tmp;

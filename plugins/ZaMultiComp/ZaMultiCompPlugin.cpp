@@ -853,6 +853,9 @@ void ZaMultiCompPlugin::run(const float** inputs, float** outputs, uint32_t fram
 	float fil4[2] = {0.f};
 	float outL[MAX_COMP+1] = {0.f};
 
+	// Read once: the host can change a parameter at any moment, and what is remembered as old has to be what was calculated with
+	const float xover1 = this->xover1;
+	const float xover2 = this->xover2;
         if (oldxover1 != xover1) {
 		// recalculate coeffs
 		calc_lr4(xover1, 0);

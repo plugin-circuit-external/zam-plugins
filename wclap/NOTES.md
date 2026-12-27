@@ -27,7 +27,8 @@ differ from each other just as much. The editors have the original's pictures, e
 ## What was repaired
 
 - A sample that is no number, or a very loud one, stayed in filters and delay lines for good. Such samples count as 0, and inputs and outputs end
-  at 40 dBFS. With a feedback of 100 % ZamDelay and ZamEcho still never fade out, as in the original.
+  at 40 dBFS. With a feedback of 100 % ZamDelay and ZamEcho still never fade out, as in the original. With a high feedback they can need more
+  than 6 seconds to get over broken input; restarting the plugin clears them at once.
 - ZamEcho and ZamDelay read outside of their memory at slow tempos, and a host without a tempo made the delay time infinite. ZamDelay's
   longest time, 8 seconds, now fits at 192 kHz too.
 - ZamGrains with short loops and many grains divided by zero.
@@ -36,6 +37,9 @@ differ from each other just as much. The editors have the original's pictures, e
   came out. It is calculated in `double` now, and a tube stage that breaks down starts again.
 - A program or a switch of ZamDynamicEQ cleared filters and delay lines while the audio thread was using them. `plugins/ZamRestart.hpp`
   leaves that to the audio thread. Loading a state does it too, since it loads a program first.
+- ZamPhono, ZamGEQ31, ZamDelay, ZamTube, ZamGrains, ZaMultiComp and ZaMultiCompX2 read a parameter once to calculate with it and again to
+  remember it. A value that arrived in between was never noticed: the knob was right, the sound wasn't. They read it once now, and loading
+  a program no longer writes what ZamTube remembers.
 - A click on the lit band switch of ZamDynamicEQ turned its light off, but the band stayed on.
 - Filters above half the sample rate (ZamDelay's low-pass, ZamEQ2's high shelf) stop just below it.
 
