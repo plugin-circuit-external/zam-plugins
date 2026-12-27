@@ -15,7 +15,8 @@ static inline float zam_input(float v)
 // Just below 100: some hosts take a sample of 100 or more for a fault and silence it
 static inline float zam_output(float v)
 {
-	return std::isfinite(v) ? std::max(-99.99999f, std::min(99.99999f, v)) : 0.f;
+	const float highest = std::nextafter(100.f, 0.f);
+	return std::isfinite(v) ? std::max(-highest, std::min(highest, v)) : 0.f;
 }
 
 #endif

@@ -17,7 +17,7 @@ jobs:
   wclap:
     uses: plugin-circuit-external/circuit-forge/.github/workflows/port.yml@main
     with:
-      name: zamcomp zamcompx2 zamgate zamgatex2 zamaximx2 zamgeq31 zamphono zamecho zamdelay zamtube zameq2 zamdynamiceq zamgrains zamulticomp zamulticompx2
+      name: zamcomp zamcompx2 zamgate zamgatex2 zamaximx2 zamgeq31 zamphono zamecho zamdelay zamtube zamautosat zameq2 zamdynamiceq zamgrains zamulticomp zamulticompx2
       submodules: >-
         dpf
         dpf//dgl/src/pugl-upstream

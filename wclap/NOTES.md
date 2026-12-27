@@ -16,8 +16,6 @@ in `circuit-forge`, or another name in lower case.
 - ZamNoise: what it does depends on the host's block size, blocks above 8192 samples overflow, and two instances share their memory.
 - ZamChild670, ZamPiano, ZamSFZ and ZamSynth: the original's own Makefile doesn't build them.
 
-ZamAutoSat builds and works, but isn't in the workflow's list yet: it has no parameters, and the kit's check wants something to drag.
-
 ## What was compared
 
 `module.wasm` was compared with the original's engine, built natively with the same maths library: default, random and moving settings at
