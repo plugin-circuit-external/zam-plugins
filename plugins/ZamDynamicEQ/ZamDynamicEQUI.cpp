@@ -23,7 +23,7 @@ START_NAMESPACE_DISTRHO
 // -----------------------------------------------------------------------
 
 ZamDynamicEQUI::ZamDynamicEQUI()
-    : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT)
+    : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT, true)
 {
     // background
     fImgBackground = Image(ZamDynamicEQArtwork::zamdynamiceqData, ZamDynamicEQArtwork::zamdynamiceqWidth, ZamDynamicEQArtwork::zamdynamiceqHeight, kImageFormatBGR);
@@ -502,46 +502,17 @@ void ZamDynamicEQUI::onDisplay()
 
     calceqcurve(eqx, eqy);
 
-    glClearColor(0.f, 0.f, 0.f, 0.f);
-    glDisable(GL_DEPTH_TEST);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-    glClear(GL_COLOR_BUFFER_BIT);
-
     fImgBackground.draw(context);
 
-    int i;
-    glLineWidth(1);
-    glColor4f(1.f, 1.f, 0.235f, 1.0f);
-    for (i = 1; i < EQPOINTS; ++i) {
-        glBegin(GL_LINES);
-            if (eqy[i-1] < fCanvasArea.getY() + fCanvasArea.getHeight()
-			&& eqy[i] < fCanvasArea.getY() + fCanvasArea.getHeight()
-			&& eqy[i-1] > fCanvasArea.getY()
-			&& eqy[i] > fCanvasArea.getY()) {
-                glVertex2f(eqx[i-1], eqy[i-1]);
-                glVertex2f(eqx[i], eqy[i]);
-	    }
-        glEnd();
-    }
-    // reset color
-    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-    glLineWidth(2);
+    ZamPaint& paint(ZamPaint::get());
+    paint.begin(*this);
+    paint.curve(eqx, eqy, 0, EQPOINTS, fCanvasArea, 1, Color(1.f, 1.f, 0.235f));
 
-    int xval = rintf(fCanvasArea.getWidth() * logf (fKnobDetectFreq->getValue() / 20.0) / logf (1000.0));
-    glBegin(GL_LINES);
-    	glVertex2f(xval+fCanvasArea.getX(), 5+fCanvasArea.getY());
-    	glVertex2f(xval+fCanvasArea.getX(), fCanvasArea.getHeight()-5+fCanvasArea.getY());
-    glEnd();
+    int xval = rintf(fCanvasArea.getWidth() * logf (fKnobDetectFreq->getValue() / 20.0) / logf (1000.0)) + fCanvasArea.getX();
+    paint.line(xval, 5+fCanvasArea.getY(), xval, fCanvasArea.getHeight()-5+fCanvasArea.getY(), 2, Color(1.f, 1.f, 1.f));
 
-    glColor4f(1.f, 1.f, 0.235f, 1.0f);
-    xval = rintf(fCanvasArea.getWidth() * logf (fKnobTargetFreq->getValue() / 20.0) / logf (1000.0));
-
-    glBegin(GL_LINES);
-    	glVertex2f(xval+fCanvasArea.getX(), 5+fCanvasArea.getY());
-    	glVertex2f(xval+fCanvasArea.getX(), fCanvasArea.getHeight()-5+fCanvasArea.getY());
-    glEnd();
+    xval = rintf(fCanvasArea.getWidth() * logf (fKnobTargetFreq->getValue() / 20.0) / logf (1000.0)) + fCanvasArea.getX();
+    paint.line(xval, 5+fCanvasArea.getY(), xval, fCanvasArea.getHeight()-5+fCanvasArea.getY(), 2, Color(1.f, 1.f, 0.235f));
 }
 
 // -----------------------------------------------------------------------

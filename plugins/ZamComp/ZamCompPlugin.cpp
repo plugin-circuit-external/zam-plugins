@@ -16,6 +16,7 @@
  */
 
 #include "ZamCompPlugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -315,8 +316,8 @@ void ZamCompPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 	float in1;
 
         for (i = 0; i < frames; i++) {
-                in0 = inputs[0][i];
-                in1 = inputs[1][i];
+                in0 = zam_input(inputs[0][i]);
+                in1 = zam_input(inputs[1][i]);
 		ingain = usesidechain ? in1 : in0;
 		Lyg = 0.f;
 		Lxg = (ingain==0.f) ? -160.f : to_dB(fabsf(ingain));
@@ -371,7 +372,7 @@ void ZamCompPlugin::run(const float** inputs, float** outputs, uint32_t frames)
                 gainred = cdb;
 
 		lgaininp = in0 * Lgain;
-                outputs[0][i] = lgaininp * from_dB(makeup);
+                outputs[0][i] = zam_output(lgaininp * from_dB(makeup));
 
 		max = (fabsf(outputs[0][i]) > max) ? fabsf(outputs[0][i]) : sanitize_denormal(max);
 

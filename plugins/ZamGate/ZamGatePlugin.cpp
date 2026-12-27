@@ -16,6 +16,7 @@
  */
 
 #include "ZamGatePlugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -280,8 +281,8 @@ void ZamGatePlugin::run(const float** inputs, float** outputs, uint32_t frames)
 	float mingate = (gateclose == -50.f) ? 0.f : from_dB(gateclose);
 
 	for(i = 0; i < frames; i++) {
-		in0 = inputs[0][i];
-		side = inputs[1][i];
+		in0 = zam_input(inputs[0][i]);
+		side = zam_input(inputs[1][i]);
 		if (usesidechain) {
 			pushsamplel(samplesl, side);
 		} else {
@@ -311,7 +312,7 @@ void ZamGatePlugin::run(const float** inputs, float** outputs, uint32_t frames)
 		}
 		gatestatel = gl;
 
-		outputs[0][i] = gl * from_dB(makeup) * in0;
+		outputs[0][i] = zam_output(gl * from_dB(makeup) * in0);
 		gainr = (gl > 0) ? sanitize_denormal(-to_dB(gl)) : 40.0;
 		gainr = std::min(gainr, 40.f);
 		max = (fabsf(outputs[0][i]) > max) ? fabsf(outputs[0][i]) : sanitize_denormal(max);

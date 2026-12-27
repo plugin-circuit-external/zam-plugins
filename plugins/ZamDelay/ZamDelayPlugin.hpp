@@ -18,8 +18,8 @@
 
 #include "DistrhoPlugin.hpp"
 
-// 8 seconds of delay at 96kHz
-#define MAX_DELAY 768000
+// 8 seconds of delay at 192kHz
+#define MAX_DELAY 1536001
 #define MAX(a,b) ((a) < (b) ? (b) : (a))
 #define MIN(a,b) ((a) > (b) ? (b) : (a))
 #define LIN_INTERP(f,a,b) ((a) + (f) * ((b) - (a)))

@@ -16,6 +16,7 @@
  */
 
 #include "ZamDelayPlugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -318,14 +319,15 @@ void ZamDelayPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 	delaytimeout = delaytime;
 	if (t.bbt.valid) {
 		bpm = t.bbt.beatsPerMinute;
-		if (sync > 0.5f) {
+		if (sync > 0.5f && bpm > 0.f) {
 			delaytimeout = (float)t.bbt.beatType * 1000.f * 60.f / (bpm * powf(2., divisor - 1.));
 		}
 	}
-	delaysamples = (int)(delaytimeout * srate) / 1000;
+	// a slow song needs more than there is
+	delaysamples = delaytimeout * srate < 1000.f * (MAX_DELAY - 1) ? (int)(delaytimeout * srate) / 1000 : MAX_DELAY - 1;
 	
 	if (lpf != lpfold) {
-		lpfRbj(lpf, srate);
+		lpfRbj(std::min(lpf, 0.49f * srate), srate);
 	}
 	if (divisor != divisorold) {
 		recalc = 1;
@@ -352,8 +354,8 @@ void ZamDelayPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 
 	xfade = 0.f;
 	for (i = 0; i < frames; i++) {
-		in = inputs[0][i];
-		z[posz] = in + feedb * fbstate;
+		in = zam_input(inputs[0][i]);
+		z[posz] = zam_input(in + feedb * fbstate); // at full feedback it grows without an end
 		fbstate = 0.f;
 		int p = posz - tap[active]; // active line
 		if (p<0) p += MAX_DELAY;
@@ -366,7 +368,7 @@ void ZamDelayPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 			if (p<0) p += MAX_DELAY;
 			fbstate += z[p] * xfade;
 		}
-		outputs[0][i] = from_dB(gain) * ((1.-drywet)*in + drywet * -inv * runfilter(fbstate));
+		outputs[0][i] = zam_output(from_dB(gain) * ((1.-drywet)*in + drywet * -inv * runfilter(fbstate)));
 		if (++posz >= MAX_DELAY) {
 			posz = 0;
 		}

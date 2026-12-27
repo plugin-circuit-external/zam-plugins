@@ -16,6 +16,7 @@
  */
 
 #include "ZaMaximX2Plugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -249,8 +250,8 @@ void ZaMaximX2Plugin::run(const float** inputs, float** outputs, uint32_t frames
 	double inL, inR;
 
 	for (i = 0; i < frames; i++) {
-		inL = inputs[0][i] * from_dB(gain);
-		inR = inputs[1][i] * from_dB(gain);
+		inL = zam_input(inputs[0][i]) * from_dB(gain);
+		inR = zam_input(inputs[1][i]) * from_dB(gain);
 		absx[0] = fmaxf(fabsf(inL), fabsf(inR));
 		c[0] = fmaxf(absx[0], (absx[0]-beta*e_old[0]) / (1. - beta));
 		xmax[0] = maxsample(&cn[0][0]);
@@ -276,8 +277,8 @@ void ZaMaximX2Plugin::run(const float** inputs, float** outputs, uint32_t frames
 
 		gainred = -to_dB(g[0]);
 
-		outputs[0][i] = z[0][(posz[0]+1+MAX_DELAY) % MAX_DELAY] * g[0];
-		outputs[1][i] = z[1][(posz[1]+1+MAX_DELAY) % MAX_DELAY] * g[0];
+		outputs[0][i] = zam_output(z[0][(posz[0]+1+MAX_DELAY) % MAX_DELAY] * g[0]);
+		outputs[1][i] = zam_output(z[1][(posz[1]+1+MAX_DELAY) % MAX_DELAY] * g[0]);
 
 		max = fmaxf(fabsf(outputs[0][i]), fabsf(outputs[1][i]));
 

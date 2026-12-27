@@ -14,6 +14,7 @@
  */
 
 #include "ZamDynamicEQPlugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -690,9 +691,9 @@ void ZamDynamicEQPlugin::run(const float** inputs, float** outputs, uint32_t fra
 	uint32_t i;
 	for (i = 0; i < frames; i++) {
 		double tmp, filtered, out;
-		double in = inputs[0][i];
+		double in = zam_input(inputs[0][i]);
 		in = sanitize_denormal(in);
-		tmp = sanitize_denormal(inputs[choose][i]);
+		tmp = sanitize_denormal(zam_input(inputs[choose][i]));
 		filtered = tmp;
 		out = in;
 
@@ -741,7 +742,7 @@ void ZamDynamicEQPlugin::run(const float** inputs, float** outputs, uint32_t fra
 				run_highshelf(in, &out);
 			}
 		}
-		outputs[0][i] = (float) out;
+		outputs[0][i] = zam_output(out);
 	}
 }
 

@@ -23,7 +23,7 @@ START_NAMESPACE_DISTRHO
 // -----------------------------------------------------------------------
 
 ZaMultiCompX2UI::ZaMultiCompX2UI()
-    : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT)
+    : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT, true)
 {
     // background
     fImgBackground = Image(ZaMultiCompX2Artwork::zamulticompx2Data, ZaMultiCompX2Artwork::zamulticompx2Width, ZaMultiCompX2Artwork::zamulticompx2Height, kImageFormatBGR);
@@ -1073,16 +1073,10 @@ glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     calc_compcurves();
 
     //draw comp curves
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glEnable(GL_LINE_SMOOTH);
-    glHint(GL_LINE_SMOOTH_HINT, GL_NICEST);
-    glEnable(GL_POINT_SMOOTH);
-    glPointSize(8.0);
-    glEnable(GL_POINT_SPRITE);
+    ZamPaint& paint(ZamPaint::get());
+    paint.begin(*this);
 
-    glLineWidth(2);
-    int i,k;
+    int k;
     int flip[3] = {1,1,1};
     if (fListen[0]) {
     	flip[1] = 0;
@@ -1097,32 +1091,17 @@ glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     	flip[1] = 0;
     }
     for (k = 0; k < MAX_COMP; ++k) {
-        glColor4f((k==0)?1.f:0.235f, (k==1)?1.f:0.235f, (k==2)?1.f:0.235f, 1.0f);
-	if (flip[k]) {
-	for (i = 2; i < COMPOINTS; ++i) {
-            glBegin(GL_LINES);
-                if (compy[k][i-1] < fCanvasArea.getY() + fCanvasArea.getHeight()
-			&& compy[k][i-1] > fCanvasArea.getY()
-                	&& compy[k][i] < fCanvasArea.getY() + fCanvasArea.getHeight()
-			&& compy[k][i] > fCanvasArea.getY()) {
-                    glVertex2i(compx[k][i-1], compy[k][i-1]);
-                    glVertex2i(compx[k][i], compy[k][i]);
-                }
-	    glEnd();
-        }
+        const Color color((k==0)?1.f:0.235f, (k==1)?1.f:0.235f, (k==2)?1.f:0.235f);
+        if (flip[k]) {
+            paint.curve(compx[k], compy[k], 1, COMPOINTS, fCanvasArea, 2, color);
 
-	glBegin(GL_POINTS);
-		if (doty[k] < fCanvasArea.getY() + fCanvasArea.getHeight()
-				&& doty[k] > fCanvasArea.getY()
-				&& dotx[k] < fCanvasArea.getX() + fCanvasArea.getWidth()
-				&& dotx[k] > fCanvasArea.getX()) {
-			glVertex2i(dotx[k], doty[k]);
-		}
-	glEnd();
-	}
+            if (doty[k] < fCanvasArea.getY() + fCanvasArea.getHeight()
+                    && doty[k] > fCanvasArea.getY()
+                    && dotx[k] < fCanvasArea.getX() + fCanvasArea.getWidth()
+                    && dotx[k] > fCanvasArea.getX())
+                paint.dot(dotx[k], doty[k], 8, color);
+        }
     }
-    // reset color
-    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
 // -----------------------------------------------------------------------

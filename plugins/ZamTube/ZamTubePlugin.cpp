@@ -19,6 +19,7 @@
  */
 
 #include "ZamTubePlugin.hpp"
+#include "../ZamLimits.hpp"
 #include "tonestacks.hpp"
 #include "triode.h"
 #include <stdio.h>
@@ -403,7 +404,7 @@ void ZamTubePlugin::activate()
 	fConst1 = faustpower<2>(fConst0);
 	fConst2 = (3 * fConst0);
 	ZamTubePlugin::deactivate();
-	ZamTubePlugin::TonestackRecompute(tonestack);
+	ZamTubePlugin::TonestackRecompute(std::max(0, std::min(24, (int)tonestack)));
 
 
 
@@ -527,7 +528,7 @@ void ZamTubePlugin::run(const float** inputs, float** outputs, uint32_t frames)
 	for (uint32_t i = 0; i < frames; ++i) {
 
 		//Step 1: read input sample as voltage for the source
-		out.v = (double)inputs[0][i] * from_dB(-15. + 15. * (tubedrive / 11.));
+		out.v = (double)zam_input(inputs[0][i]) * from_dB(-15. + 15. * (tubedrive / 11.));
 		out.c = 0.;
 		out = ckt[0].run(out);
 		out.v *= 10.;
@@ -546,7 +547,14 @@ void ZamTubePlugin::run(const float** inputs, float** outputs, uint32_t frames)
 			out.v *= 0.01;
 		}
 
-		outputs[0][i] = -out.v * from_dB(-7.5 + mastergain * 0.25);
+		outputs[0][i] = zam_output(-out.v * from_dB(-7.5 + mastergain * 0.25));
+
+		// the tubes and the tone stack would never lose such a value again
+		if (!std::isfinite(out.v) || !std::isfinite(fRec0[0])) {
+			deactivate();
+			outputs[0][i] = 0.f;
+			continue;
+		}
 
 		// update filter states
 		fRec0[3] = fRec0[2];

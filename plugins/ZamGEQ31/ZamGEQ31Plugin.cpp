@@ -16,6 +16,7 @@
  */
 
 #include "ZamGEQ31Plugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -711,7 +712,7 @@ void ZamGEQ31Plugin::run(const float** inputs, float** outputs, uint32_t frames)
 
 	for (i = 0; i < frames; i++) {
 		double tmp, filtered;
-		double in = inputs[0][i];
+		double in = zam_input(inputs[0][i]);
 		in = sanitize_denormal(in);
 		tmp = in;
 		filtered = tmp;
@@ -722,8 +723,7 @@ void ZamGEQ31Plugin::run(const float** inputs, float** outputs, uint32_t frames)
 				tmp = filtered;
 			}
 		}
-		outputs[0][i] = inputs[0][i];
-		outputs[0][i] = (float) (filtered * from_dB(master));
+		outputs[0][i] = zam_output(filtered * from_dB(master));
 	}
 }
 

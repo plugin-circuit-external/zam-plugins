@@ -14,6 +14,7 @@
  */
 
 #include "ZamPhonoPlugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -219,8 +220,11 @@ void ZamPhonoPlugin::emphasis(float srate)
 		b0 = (4.f+2.f*i*t+2.f*k*t+i*k*t*t)*g;
 		b1 = (-8.f+2.f*i*k*t*t)*g;
 		b2 = (4.f-2.f*i*t-2.f*k*t+i*k*t*t)*g;
-		a1 = (2.f*j*t*t)*g;
-		a2 = (-2.f*t+j*t*t)*g;
+		// One pole lies at the Nyquist frequency, and rounding can put it outside of the unit circle: keep it just inside
+		const double inside = 0.999999;
+		const double pole = (2.0-j*t) / (2.0+j*t);
+		a1 = inside - pole;
+		a2 = -inside * pole;
 	}
 
 	freq = 1000.0 * 2.0 * M_PI / srate;
@@ -275,11 +279,10 @@ void ZamPhonoPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 	double in;
 
 	for (uint32_t i = 0; i < frames; i++) {
-		in = inputs[0][i];
+		in = zam_input(inputs[0][i]);
 		tmp = run_filter(in);
 		tmp = run_brickwall(tmp);
-		outputs[0][i] = in;
-		outputs[0][i] = (float)tmp;
+		outputs[0][i] = zam_output(tmp);
 	}
 
 	typeold = type;

@@ -16,6 +16,7 @@
  */
 
 #include "ZamEQ2Plugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -424,6 +425,8 @@ void ZamEQ2Plugin::highshelfeq(double, double G, double, double w0, double, doub
 void ZamEQ2Plugin::run(const float** inputs, float** outputs, uint32_t frames)
 {
 	float srate = getSampleRate();
+        const float highest = 0.49f * srate; // the high shelf goes up to 22 kHz
+        const float freqh = std::min(this->freqh, highest);
         double dcgain = 1.f;
 
         double qq1 = pow(2.0, 1.0/q1)/(pow(2.0, q1) - 1.0); //q from octave bw
@@ -457,7 +460,7 @@ void ZamEQ2Plugin::run(const float** inputs, float** outputs, uint32_t frames)
 
         for (uint32_t i = 0; i < frames; i++) {
                 double tmp,tmpl, tmph;
-                double in = inputs[0][i] * from_dB(inputgain);
+                double in = zam_input(inputs[0][i]) * from_dB(inputgain);
                 x1 = sanitize_denormal(x1);
                 x2 = sanitize_denormal(x2);
                 y1 = sanitize_denormal(y1);
@@ -512,7 +515,7 @@ void ZamEQ2Plugin::run(const float** inputs, float** outputs, uint32_t frames)
                 x1a = tmp;
                 y1a = outputs[0][i];
                 
-		outputs[0][i] *= from_dB(master);
+		outputs[0][i] = zam_output(outputs[0][i] * from_dB(master));
 	}
 }
 

@@ -19,15 +19,15 @@
 #ifndef DGL_ZAM_WIDGETS_HPP_INCLUDED
 #define DGL_ZAM_WIDGETS_HPP_INCLUDED
 
-#include "../dpf/dgl/NanoVG.hpp"
-#include "../dpf/dgl/src/WidgetPrivateData.hpp"
+#include "ZamPaint.hpp"
+
+#include <algorithm>
 
 START_NAMESPACE_DGL
 
 // -----------------------------------------------------------------------
 
-class ZamKnob : public SubWidget,
-                public NanoVG
+class ZamKnob : public SubWidget
 {
 public:
     enum Orientation {
@@ -96,12 +96,12 @@ private:
     uint fImgLayerWidth;
     uint fImgLayerHeight;
     uint fImgLayerCount;
-    bool fIsReady;
-    GLuint fTextureId;
+
+    static std::vector<ZamKnob*>& all() { static std::vector<ZamKnob*> knobs; return knobs; }
+    bool isLastVisible() const;
 
     float _logscale(float value) const;
     float _invlogscale(float value) const;
-    void labelDisplay(void);
 
     DISTRHO_LEAK_DETECTOR(ZamKnob)
 };
@@ -110,7 +110,6 @@ private:
 
 ZamKnob::ZamKnob(Widget* parentWidget, const Image& image, Orientation orientation) noexcept
     : SubWidget(parentWidget),
-      NanoVG(CREATE_ANTIALIAS),
       fImage(image),
       fLabel(false),
       fMinimum(0.0f),
@@ -131,18 +130,14 @@ ZamKnob::ZamKnob(Widget* parentWidget, const Image& image, Orientation orientati
       fIsImgVertical(image.getHeight() > image.getWidth()),
       fImgLayerWidth(fIsImgVertical ? image.getWidth() : image.getHeight()),
       fImgLayerHeight(fImgLayerWidth),
-      fImgLayerCount(fIsImgVertical ? image.getHeight()/fImgLayerHeight : image.getWidth()/fImgLayerWidth),
-      fIsReady(false),
-      fTextureId(0)
+      fImgLayerCount(fIsImgVertical ? image.getHeight()/fImgLayerHeight : image.getWidth()/fImgLayerWidth)
 {
-    glGenTextures(1, &fTextureId);
+    all().push_back(this);
     setSize(fImgLayerWidth, fImgLayerHeight);
-    NanoVG::loadSharedResources();
 }
 
 ZamKnob::ZamKnob(const ZamKnob& imageKnob)
     : SubWidget(imageKnob.getParentWidget()),
-      NanoVG(CREATE_ANTIALIAS),
       fImage(imageKnob.fImage),
       fLabel(false),
       fMinimum(imageKnob.fMinimum),
@@ -163,13 +158,10 @@ ZamKnob::ZamKnob(const ZamKnob& imageKnob)
       fIsImgVertical(imageKnob.fIsImgVertical),
       fImgLayerWidth(imageKnob.fImgLayerWidth),
       fImgLayerHeight(imageKnob.fImgLayerHeight),
-      fImgLayerCount(imageKnob.fImgLayerCount),
-      fIsReady(false),
-      fTextureId(0)
+      fImgLayerCount(imageKnob.fImgLayerCount)
 {
-    glGenTextures(1, &fTextureId);
+    all().push_back(this);
     setSize(fImgLayerWidth, fImgLayerHeight);
-    NanoVG::loadSharedResources();
 }
 
 ZamKnob& ZamKnob::operator=(const ZamKnob& imageKnob)
@@ -194,15 +186,7 @@ ZamKnob& ZamKnob::operator=(const ZamKnob& imageKnob)
     fImgLayerWidth  = imageKnob.fImgLayerWidth;
     fImgLayerHeight = imageKnob.fImgLayerHeight;
     fImgLayerCount  = imageKnob.fImgLayerCount;
-    fIsReady  = false;
 
-    if (fTextureId != 0)
-    {
-        glDeleteTextures(1, &fTextureId);
-        fTextureId = 0;
-    }
-
-    glGenTextures(1, &fTextureId);
     setSize(fImgLayerWidth, fImgLayerHeight);
 
     return *this;
@@ -210,11 +194,7 @@ ZamKnob& ZamKnob::operator=(const ZamKnob& imageKnob)
 
 ZamKnob::~ZamKnob()
 {
-    if (fTextureId != 0)
-    {
-        glDeleteTextures(1, &fTextureId);
-        fTextureId = 0;
-    }
+    all().erase(std::remove(all().begin(), all().end(), this), all().end());
 }
 
 float ZamKnob::getValue() const noexcept
@@ -288,9 +268,6 @@ void ZamKnob::setValue(float value, bool sendCallback) noexcept
     if (d_isZero(fStep))
         fValueTmp = value;
 
-    if (fRotationAngle == 0)
-        fIsReady = false;
-
     repaint();
 
     if (sendCallback && fCallback != nullptr)
@@ -325,7 +302,7 @@ void ZamKnob::setRotationAngle(int angle)
         return;
 
     fRotationAngle = angle;
-    fIsReady = false;
+    repaint();
 }
 
 void ZamKnob::setImageLayerCount(uint count) noexcept
@@ -342,100 +319,54 @@ void ZamKnob::setImageLayerCount(uint count) noexcept
     setSize(fImgLayerWidth, fImgLayerHeight);
 }
 
-void ZamKnob::labelDisplay()
+bool ZamKnob::isLastVisible() const
 {
-    char txt[16];
-    float ww = (float)getWindow().getWidth();
-    float wh = (float)getWindow().getHeight();
-    float w = (float)fImage.getWidth();
-    float h = (float)fImage.getHeight();
-
-    NanoVG::beginFrame(ww, wh);
-    if (fValue > 1000.f) {
-        snprintf(txt, sizeof(txt), "%.0f", fValue);
-    } else {
-        snprintf(txt, sizeof(txt), "%.1f", fValue);
-    }
-    FontId fid = findFont(NANOVG_DEJAVU_SANS_TTF);
-    fontFaceId(fid);
-    fontSize(14.f);
-    fillColor(255, 255, 255, 255);
-    strokeColor(255, 255, 255, 255);
-    textAlign(ALIGN_CENTER | ALIGN_MIDDLE);
-    textLineHeight(14.f);
-    text(w/2., h/2., txt, NULL);
-    NanoVG::endFrame();
+    for (std::vector<ZamKnob*>::reverse_iterator it = all().rbegin(); it != all().rend(); ++it)
+        if ((*it)->isVisible())
+            return *it == this;
+    return false;
 }
 
 void ZamKnob::onDisplay()
 {
-    const GraphicsContext& context(getGraphicsContext());
     const float normValue = ((fUsingLog ? _invlogscale(fValue) : fValue) - fMinimum) / (fMaximum - fMinimum);
+    const float w = static_cast<float>(getWidth());
+    const float h = static_cast<float>(getHeight());
 
-    glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, fTextureId);
+    ZamPaint& paint(ZamPaint::get());
+    NanoVG& vg(paint.begin(*this));
 
-    if (! fIsReady)
-    {
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
-
-        static const float trans[] = { 0.0f, 0.0f, 0.0f, 0.0f };
-        glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, trans);
-
-        glPixelStorei(GL_PACK_ALIGNMENT, 1);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-
-        uint imageDataOffset = 0;
-
-        if (fRotationAngle == 0)
-        {
-            DISTRHO_SAFE_ASSERT_RETURN(fImgLayerCount > 0,);
-            DISTRHO_SAFE_ASSERT_RETURN(normValue >= 0.0f,);
-
-            const uint& v1(fIsImgVertical ? fImgLayerWidth : fImgLayerHeight);
-            const uint& v2(fIsImgVertical ? fImgLayerHeight : fImgLayerWidth);
-
-            const uint layerDataSize   = v1 * v2 * ((fImage.getFormat() == kImageFormatBGRA || fImage.getFormat() == kImageFormatRGBA) ? 4 : 3);
-            imageDataOffset = layerDataSize * uint(normValue * float(fImgLayerCount-1));
-        }
-
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA,
-                     static_cast<GLsizei>(getWidth()), static_cast<GLsizei>(getHeight()), 0,
-                     asOpenGLImageFormat(fImage.getFormat()), GL_UNSIGNED_BYTE, fImage.getRawData() + imageDataOffset);
-
-        fIsReady = true;
-    }
-
-    const int w = static_cast<int>(getWidth());
-    const int h = static_cast<int>(getHeight());
-
+    // the picture: turned, or the layer of it that belongs to the value
+    float x = 0.0f, y = 0.0f;
+    vg.save();
     if (fRotationAngle != 0)
     {
-        glPushMatrix();
-
-        const int w2 = w/2;
-        const int h2 = h/2;
-
-        glTranslatef(static_cast<float>(w2), static_cast<float>(h2), 0.0f);
-        glRotatef(normValue*static_cast<float>(fRotationAngle), 0.0f, 0.0f, 1.0f);
-
-        Rectangle<int>(-w2, -h2, w, h).draw(context);
-
-        glPopMatrix();
+        x = -static_cast<float>(getWidth()/2);
+        y = -static_cast<float>(getHeight()/2);
+        vg.translate(-x, -y);
+        vg.rotate(NanoVG::degToRad(normValue*static_cast<float>(fRotationAngle)));
     }
-    else
-    {
-        Rectangle<int>(0, 0, w, h).draw(context);
-    }
-
-    glBindTexture(GL_TEXTURE_2D, 0);
-    glDisable(GL_TEXTURE_2D);
+    const float layer = fRotationAngle != 0 ? 0.0f : static_cast<float>(uint(normValue * float(fImgLayerCount-1)));
+    vg.beginPath();
+    vg.rect(x, y, w, h);
+    vg.fillPaint(vg.imagePattern(x - (fIsImgVertical ? 0.0f : layer*w), y - (fIsImgVertical ? layer*h : 0.0f),
+                                 fImage.getWidth(), fImage.getHeight(), 0.0f, paint.picture(fImage), 1.0f));
+    vg.fill();
+    vg.restore();
 
     if (fLabel)
-        labelDisplay();
+    {
+        char txt[16];
+        snprintf(txt, sizeof(txt), fValue > 1000.f ? "%.0f" : "%.1f", fValue);
+        vg.fontFaceId(vg.findFont(NANOVG_DEJAVU_SANS_TTF));
+        vg.fontSize(14.f);
+        vg.fillColor(255, 255, 255, 255);
+        vg.textAlign(NanoVG::ALIGN_CENTER | NanoVG::ALIGN_MIDDLE);
+        vg.text(fImage.getWidth()/2.f, fImage.getHeight()/2.f, txt, NULL);
+    }
+
+    if (isLastVisible())
+        paint.end(*this);
 }
 
 bool ZamKnob::onMouse(const MouseEvent& ev)

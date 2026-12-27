@@ -24,7 +24,7 @@ START_NAMESPACE_DISTRHO
 // -----------------------------------------------------------------------
 
 ZamEQ2UI::ZamEQ2UI()
-    : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT)
+    : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT, true)
 {
     // background
     fImgBackground = Image(ZamEQ2Artwork::zameq2Data, ZamEQ2Artwork::zameq2Width, ZamEQ2Artwork::zameq2Height, kImageFormatBGR);
@@ -497,27 +497,9 @@ void ZamEQ2UI::onDisplay()
 
     calceqcurve(eqx, eqy);
 
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glEnable(GL_LINE_SMOOTH);
-    glHint(GL_LINE_SMOOTH_HINT, GL_NICEST);
-
-    glLineWidth(2);
-    int i;
-    glColor4f(1.f, 1.f, 0.235f, 1.0f);
-    for (i = 1; i < EQPOINTS; ++i) {
-        glBegin(GL_LINES);
-            if (eqy[i-1] < fCanvasArea.getY() + fCanvasArea.getHeight()
-			&& eqy[i] < fCanvasArea.getY() + fCanvasArea.getHeight()
-			&& eqy[i-1] > fCanvasArea.getY()
-			&& eqy[i] > fCanvasArea.getY()) {
-                glVertex2i(eqx[i-1], eqy[i-1]);
-                glVertex2i(eqx[i], eqy[i]);
-	    }
-        glEnd();
-    }
-    // reset color
-    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+    ZamPaint& paint(ZamPaint::get());
+    paint.begin(*this);
+    paint.curve(eqx, eqy, 0, EQPOINTS, fCanvasArea, 2, Color(1.f, 1.f, 0.235f));
 }
 
 // -----------------------------------------------------------------------

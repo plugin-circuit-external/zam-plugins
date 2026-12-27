@@ -16,6 +16,7 @@
  */
 
 #include "ZamAutoSatPlugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -66,9 +67,8 @@ void ZamAutoSatPlugin::run(const float** inputs, float** outputs, uint32_t frame
 {
 	uint32_t i;
 	for (i = 0; i < frames; i++) {
-		float x = inputs[0][i];
-		outputs[0][i] = x;
-		outputs[0][i] = 2.0*x*(1.0 - fabsf(x)*0.5);
+		float x = zam_input(inputs[0][i]);
+		outputs[0][i] = zam_output(2.0*x*(1.0 - fabsf(x)*0.5));
 	}
 }
 

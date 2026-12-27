@@ -16,6 +16,7 @@
  */
 
 #include "ZaMultiCompPlugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -861,7 +862,7 @@ void ZaMultiCompPlugin::run(const float** inputs, float** outputs, uint32_t fram
 	}
 
         for (uint32_t i = 0; i < frames; ++i) {
-		float inl = sanitize_denormal(inputs[0][i]);
+		float inl = sanitize_denormal(zam_input(inputs[0][i]));
 		inl = (fabsf(inl) < DANGER) ? inl : 0.f;
 
 		int listenmode = 0;
@@ -914,7 +915,7 @@ void ZaMultiCompPlugin::run(const float** inputs, float** outputs, uint32_t fram
 			outputs[0][i] = tmp1[0] + tmp2[0] + tmp3[0];
 		}
                 outputs[0][i] = sanitize_denormal(outputs[0][i]);
-                outputs[0][i] *= from_dB(globalgain);
+                outputs[0][i] = zam_output(outputs[0][i] * from_dB(globalgain));
 
 		maxx = (fabsf(outputs[0][i]) > maxx) ? fabsf(outputs[0][i]) : sanitize_denormal(maxx);
         }

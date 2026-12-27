@@ -16,6 +16,7 @@
  */
 
 #include "ZamGrainsPlugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -270,8 +271,8 @@ void ZamGrainsPlugin::run(const float** inputs, float** outputs, uint32_t frames
 	int windowsize;
 	int outofphase;
 
-	delaysamples = (int)(delaytime * srate) / 1000;
-	windowsize = delaysamples / grains;
+	delaysamples = std::max(2, std::min((int)(delaytime * srate) / 1000, MAX_DELAY));
+	windowsize = std::max(2, (int)(delaysamples / grains)); // hanning() divides by one less
 
 	recalc = 0;
 	if (grainspeed != grainspeedold) {
@@ -289,7 +290,7 @@ void ZamGrainsPlugin::run(const float** inputs, float** outputs, uint32_t frames
 	sampz2_f = z[zidx2old];
 	for (i = 0; i < frames; i++) {
 		if (freeze < 0.5f) {
-			z[posz] = inputs[0][i];
+			z[posz] = zam_input(inputs[0][i]);
 		}
 		outofphase = (posphasor + windowsize / 2) % windowsize;
 		zidx = (int)(sample_and_hold(posphasor, (float)posz * playspeed, &samphold) + (float)posphasor * grainspeed);
@@ -323,10 +324,10 @@ void ZamGrainsPlugin::run(const float** inputs, float** outputs, uint32_t frames
 			sampz = z[zidx];
 			sampz2 = z[zidx2];
 		}
-		outputs[0][i] = from_dB(gain) * (
+		outputs[0][i] = zam_output(from_dB(gain) * (
 					sampz * hanning(posphasor, windowsize) +
 					sampz2 * hanning(outofphase, windowsize)
-		);
+		));
 		finalpos = (float)zidx * 1000. / (srate * delaytime);
 		grainpos = (float)posphasor * 1000. / (srate * delaytime);
 		playpos = (float)posz * 1000. / (srate * delaytime);

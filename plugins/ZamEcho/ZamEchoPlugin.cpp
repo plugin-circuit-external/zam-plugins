@@ -16,6 +16,7 @@
  */
 
 #include "ZamEchoPlugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -128,15 +129,17 @@ void ZamEchoPlugin::run(const float** inputs, float** outputs, uint32_t frames)
 
 	if (t.bbt.valid) {
 		bpm = t.bbt.beatsPerMinute;
-		delayms = (float)t.bbt.beatType * 1000.f * 60.f / (bpm * 4.);
+		if (bpm > 0.f)
+			delayms = (float)t.bbt.beatType * 1000.f * 60.f / (bpm * 4.);
 	}
-	delaysamples = (int)(delayms * srate) / 1000;
+	// a slow song needs more than there is
+	delaysamples = delayms * srate < 1000.f * (MAX_DELAY - 1) ? (int)(delayms * srate) / 1000 : MAX_DELAY - 1;
 	tap = delaysamples;
 
 	for (i = 0; i < frames; i++) {
 		int p;
-		in = inputs[0][i];
-		z[posz] = in + echo * fbstate;
+		in = zam_input(inputs[0][i]);
+		z[posz] = zam_input(in + echo * fbstate); // at full echo it grows without an end
 		p = posz - tap;
 		if (p<0) p += MAX_DELAY;
 		fbstate = z[p];

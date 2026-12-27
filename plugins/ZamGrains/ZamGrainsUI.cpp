@@ -23,7 +23,7 @@ START_NAMESPACE_DISTRHO
 // -----------------------------------------------------------------------
 
 ZamGrainsUI::ZamGrainsUI()
-    : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT)
+    : UI(DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT, true)
 {
     // background
     fImgBackground = Image(ZamGrainsArtwork::zamgrainsData, ZamGrainsArtwork::zamgrainsWidth, ZamGrainsArtwork::zamgrainsHeight, kImageFormatBGR);
@@ -196,35 +196,18 @@ void ZamGrainsUI::onDisplay()
 
     fImgBackground.draw(context);
 
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glEnable(GL_LINE_SMOOTH);
-    //glHint(GL_LINE_SMOOTH_HINT, GL_NICEST);
-    glEnable(GL_POINT_SMOOTH);
-    glPointSize(8.0);
-    glEnable(GL_POINT_SPRITE);
+    ZamPaint& paint(ZamPaint::get());
+    paint.begin(*this);
 
-    glLineWidth(1);
-    glColor4f(1.f, 1.f, 0.235f, 1.0f);
     for (i = 0; i < grains + 1; ++i) {
         grainx = i * width / grains;
-	glBegin(GL_LINES);
-        glVertex2i(offsetx + grainx, offsety + 5);
-        glVertex2i(offsetx + grainx, offsety + height - 5);
-        glEnd();
+        paint.line(offsetx + grainx + 0.5f, offsety + 5, offsetx + grainx + 0.5f, offsety + height - 5, 1, Color(1.f, 1.f, 0.235f));
     }
-    // reset color
 
-    glBegin(GL_POINTS);
-    glColor4f(0.235f, 0.235f, 1.0f, 1.0f);
-    glVertex2i(offsetx + width * playpos, offsety + 5);
-    glColor4f(1.0f, 0.235f, 0.235f, 1.0f);
-    glVertex2i(offsetx + ((int)(width * playpos * playspeed) % width), offsety + height / 3);
-    glColor4f(0.235f, 1.0f, 0.235f, 1.0f);
-    glVertex2i(offsetx + ((int)(width * grainpos * grainspeed) % width), offsety + 2 * height / 3);
-    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-    glVertex2i(offsetx + (int)width * finalpos, offsety + height - 5);
-    glEnd();
+    paint.dot(offsetx + (int)(width * playpos), offsety + 5, 8, Color(0.235f, 0.235f, 1.0f));
+    paint.dot(offsetx + ((int)(width * playpos * playspeed) % width), offsety + height / 3, 8, Color(1.0f, 0.235f, 0.235f));
+    paint.dot(offsetx + ((int)(width * grainpos * grainspeed) % width), offsety + 2 * height / 3, 8, Color(0.235f, 1.0f, 0.235f));
+    paint.dot(offsetx + (int)(width * finalpos), offsety + height - 5, 8, Color(1.0f, 1.0f, 1.0f));
 }
 
 // -----------------------------------------------------------------------

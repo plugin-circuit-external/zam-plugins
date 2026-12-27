@@ -16,6 +16,7 @@
  */
 
 #include "ZamGateX2Plugin.hpp"
+#include "../ZamLimits.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -293,9 +294,9 @@ void ZamGateX2Plugin::run(const float** inputs, float** outputs, uint32_t frames
 	max = 0.f;
 
 	for(i = 0; i < frames; i++) {
-		in0 = inputs[0][i];
-		in1 = inputs[1][i];
-		side = inputs[2][i];
+		in0 = zam_input(inputs[0][i]);
+		in1 = zam_input(inputs[1][i]);
+		side = zam_input(inputs[2][i]);
 		if (usesidechain) {
 			pushsamplel(samplesl, side);
 			absample = averageabs(samplesl);
@@ -330,8 +331,8 @@ void ZamGateX2Plugin::run(const float** inputs, float** outputs, uint32_t frames
 
 		gatestate = g;
 
-		outputs[0][i] = g * from_dB(makeup) * in0;
-		outputs[1][i] = g * from_dB(makeup) * in1;
+		outputs[0][i] = zam_output(g * from_dB(makeup) * in0);
+		outputs[1][i] = zam_output(g * from_dB(makeup) * in1);
 		gainr = (g > 0) ? sanitize_denormal(-to_dB(g)) : 45.0;
 		max = (fabsf(fmaxf(outputs[0][i], outputs[1][i])) > max) ? fabsf(fmaxf(outputs[0][i], outputs[1][i])) : sanitize_denormal(max);
 	}

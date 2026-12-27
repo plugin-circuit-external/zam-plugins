@@ -1,0 +1,131 @@
+title = "zam-plugins"
+description = "Compressors, equalizers and other effects"
+authors = ["Damien Zammit"]
+license = "GPL-2.0-or-later"
+version = "4.5.0" # the newest commit declares the version of the last release
+homepage = "https://www.zamaudio.com/"
+
+[bundle.zamcomp]
+title = "ZamComp"
+description = "Compressor for one channel, with sidechain and a knob for pumping"
+
+[bundle.zamcompx2]
+title = "ZamCompX2"
+description = "Stereo compressor with sidechain and a knob for pumping"
+
+[bundle.zamgate]
+title = "ZamGate"
+description = "Noise gate for one channel, with sidechain"
+
+[bundle.zamgatex2]
+title = "ZamGateX2"
+description = "Stereo noise gate with sidechain"
+
+[bundle.zamaximx2]
+title = "ZaMaximX2"
+description = "Stereo loudness maximizer and limiter"
+
+[bundle.zamgeq31]
+title = "ZamGEQ31"
+description = "Graphic equalizer with 29 bands, each a third of an octave wide"
+
+[bundle.zamphono]
+title = "ZamPhono"
+description = "Equalization curves of records, for playing and for cutting them"
+
+[[bundle.zamphono.component]]
+name = "Seamless texture of the panels"
+kind = "artwork"
+license = "CC-BY-3.0-US"
+url = "https://freeseamlesstextures.com/"
+copyright = ["Seamless texture provided by FreeSeamlessTextures.com, licensed under Creative Commons Attribution 3.0 United States, https://creativecommons.org/licenses/by/3.0/us/"]
+note = "scaled and shaded"
+
+[bundle.zamecho]
+title = "ZamEcho"
+description = "Echo in time with the song, with a single knob"
+
+[bundle.zamdelay]
+title = "ZamDelay"
+description = "Delay with filter, feedback and tempo sync"
+
+[bundle.zamtube]
+title = "ZamTube"
+description = "Tube preamplifier with 25 tone stacks"
+
+[[bundle.zamtube.component]]
+name = "Seamless texture of the panels"
+kind = "artwork"
+license = "CC-BY-3.0-US"
+url = "https://freeseamlesstextures.com/"
+copyright = ["Seamless texture provided by FreeSeamlessTextures.com, licensed under Creative Commons Attribution 3.0 United States, https://creativecommons.org/licenses/by/3.0/us/"]
+note = "scaled and shaded"
+
+[[bundle.zamtube.component]]
+name = "Tone stacks of guitar amplifiers"
+license = "LGPL-2.1-or-later"
+url = "https://github.com/grame-cncm/faustlibraries"
+copyright = ["Copyright (C) Guitarix project, based on the work of D.T. Yeh"]
+notice = ["wclap/LGPL-2.1.txt"]
+note = "the plugin says they are from David Yeh's Faust implementation; Faust has the same 25 models in tonestacks.lib, whose licence this is"
+
+[[bundle.zamtube.component]]
+name = "Widgets made after those of DPF"
+license = "ISC"
+url = "https://github.com/DISTRHO/DPF"
+paths = ["widgets/ZamWidgets.hpp"]
+notice = ["widgets/ZamWidgets.hpp"]
+
+[bundle.zamautosat]
+title = "ZamAutoSat"
+description = "Saturation without any controls"
+picture_only = true
+
+[[bundle.zamautosat.component]]
+name = "Seamless texture of the panels"
+kind = "artwork"
+license = "CC-BY-3.0-US"
+url = "https://freeseamlesstextures.com/"
+copyright = ["Seamless texture provided by FreeSeamlessTextures.com, licensed under Creative Commons Attribution 3.0 United States, https://creativecommons.org/licenses/by/3.0/us/"]
+note = "scaled and shaded"
+
+[bundle.zameq2]
+title = "ZamEQ2"
+description = "Parametric equalizer with two bands and two shelves"
+
+[bundle.zamdynamiceq]
+title = "ZamDynamicEQ"
+description = "Equalizer band that reacts to the level of another band"
+
+[bundle.zamgrains]
+title = "ZamGrains"
+description = "Granular delay with freeze"
+
+[bundle.zamulticomp]
+title = "ZaMultiComp"
+description = "Compressor with three bands"
+
+[bundle.zamulticompx2]
+title = "ZaMultiCompX2"
+description = "Stereo compressor with three bands"
+
+[upstream]
+repository = "https://github.com/zamaudio/zam-plugins"
+commit = "b4dd63ee89f20549b1faa4b17d1c1f3e01d7087b"
+changes = "Built for WebAssembly, with the editor as a separate web module, from the newest commit of December 2026 instead of release 4.5. Bad samples, slow tempos and extreme settings no longer break the sound."
+
+# of every bundle without a list of its own
+[[component]]
+name = "Seamless texture of the panels"
+kind = "artwork"
+license = "CC-BY-3.0-US"
+url = "https://freeseamlesstextures.com/"
+copyright = ["Seamless texture provided by FreeSeamlessTextures.com, licensed under Creative Commons Attribution 3.0 United States, https://creativecommons.org/licenses/by/3.0/us/"]
+note = "scaled and shaded"
+
+[[component]]
+name = "Widgets made after those of DPF"
+license = "ISC"
+url = "https://github.com/DISTRHO/DPF"
+paths = ["widgets/ZamWidgets.hpp"]
+notice = ["widgets/ZamWidgets.hpp"]
